@@ -1,0 +1,6 @@
+Chat log file
+
+[127.0.0.1 : 37020] hi
+
+[127.0.0.1 : 37020] Record this message in chat lof
+
