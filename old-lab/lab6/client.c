@@ -115,6 +115,66 @@
 #define PORT 8080
 #define BUF 1024
 
+bool To_binary(const char *input_path, const char *output_bin) {
+    if (!input_path || !output_bin) {
+        return false;
+    }
+
+    FILE *in_file = fopen(input_path, "rb");
+    if (!in_file) {
+        perror("Error opening uploaded source file");
+        return false;
+    }
+
+    if (fseek(in_file, 0, SEEK_END) != 0) {
+        fclose(in_file);
+        return false;
+    }
+    long file_size = ftell(in_file);
+    if (file_size < 0) {
+        fclose(in_file);
+        return false;
+    }
+    if (fseek(in_file, 0, SEEK_SET) != 0) {
+        fclose(in_file);
+        return false;
+    }
+
+    unsigned char *buffer = malloc(file_size);
+    if (!buffer) {
+        perror("Memory allocation failed");
+        fclose(in_file);
+        return false;
+    }
+
+    size_t bytes_read = fread(buffer, 1, file_size, in_file);
+    fclose(in_file);
+    
+    if (bytes_read != (size_t)file_size) {
+        fprintf(stderr, "Error: Incomplete file read.\n");
+        free(buffer);
+        return false;
+    }
+
+    FILE *out_file = fopen(output_bin, "wb");
+    if (!out_file) {
+        perror("Error opening destination binary file");
+        free(buffer);
+        return false;
+    }
+
+    size_t bytes_written = fwrite(buffer, 1, file_size, out_file);
+    fclose(out_file);
+    free(buffer);
+
+    if (bytes_written != (size_t)file_size) {
+        fprintf(stderr, "Error: Incomplete file write.\n");
+        return false;
+    }
+
+    return true;
+}
+
 void send_binary_file(int sockfd, const char *filename) {
     FILE *file = fopen(filename, "rb");
     if (!file) {
@@ -162,6 +222,7 @@ int main(void) {
     }
     printf("Connected to server.\n");
 
+    To_binary("/home/musab/Downloads/IoT_Assignment_1_XiL_Report.pdf","user.bin");
     send_binary_file(sockfd, "user.bin");
 
     char buf[BUF];
